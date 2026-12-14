@@ -16,6 +16,7 @@ Let's re-imagine the [proposal for restricting capture of var](https://github.co
     var x: Int = 0
     launch { x++ /* borrows 'x' */ }
     launch { x++ /* error: 'x' is already borrowed */ }
+    x++          /* error: 'x' is already borrowed */
     ```
    
 2. Takes into consideration the (known) amount of times that a lambda is potentially run, by using information from loops and invocation kinds from the `callsInPlace` contract.
@@ -178,6 +179,14 @@ The second reason is that in the JVM _every_ object already comes with a monitor
 class Any {
   // holds inside a 'syncronized(this)' block
   @Tracked @MutualExclusion val synchronized: Boolean
+}
+```
+
+**Being locked is not borrowed.** One interesting observation is that the property that a lock is taken should not be kept inside not in-place lambdas, since we cannot control when they would be executed.
+
+```kotlin
+lock.withLock {
+  launch { x++ /* error: access to 'x' requires mutex.locked */ }
 }
 ```
 

@@ -1,0 +1,2 @@
+- Think of _confinement_ as another way to guarantee safety.
+    - Cover all cases from [this post](https://typealias.com/articles/prevent-race-conditions-in-coroutines/).
