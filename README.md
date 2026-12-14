@@ -2,6 +2,8 @@
 
 ## Current version
 
+- [Idea](v002/idea.md)
+- [AI-based critique](v002/ai-review/001.md) (using Fable 5.2)
 
 ## Previous versions
 
