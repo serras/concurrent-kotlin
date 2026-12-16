@@ -1,2 +1,6 @@
 - Think of _confinement_ as another way to guarantee safety.
     - Cover all cases from [this post](https://typealias.com/articles/prevent-race-conditions-in-coroutines/).
+    - Also, the ones from Android, as explained [here](https://androidengineers.substack.com/p/viewmodelscope-internals-a-deep-dive).
+- Comparison with [SafeJava](https://web.eecs.umich.edu/~bchandra/publications/phd.pdf) and [Race Free Java](https://cormacflanagan.com/papers/pldi00.pdf)
+    - The idea of "lock levels" is interesting: those describe an order in which locks should be acquired.
+- Could we also model transactions? Or something to ensure that "check, then act" doesn't happen on databases?
