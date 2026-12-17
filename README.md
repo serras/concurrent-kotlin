@@ -1,8 +1,13 @@
 # Concurrent Kotlin
 
+> Make Kotlin code safer when using concurrent resources,
+> integrating with the idioms already used in the ecosystem.
+
 ## Interesting resources
 
-- Gemini's summary of [Kotlin's approaches to safe concurrency](https://gemini.google.com/share/d/1yOSPJg8yR-A-WhXARyFLGMKl612GZ9Hx?usp=sharing)
+- [Kotlin's approaches to safe concurrency](https://gemini.google.com/share/d/1yOSPJg8yR-A-WhXARyFLGMKl612GZ9Hx?usp=sharing) (summary by Gemini)
+- [Prevent race conditions in coroutines](https://typealias.com/articles/prevent-race-conditions-in-coroutines/)
+- [Information about `ViewModel`s](https://androidengineers.substack.com/p/viewmodelscope-internals-a-deep-dive)
 
 ## Current version
 

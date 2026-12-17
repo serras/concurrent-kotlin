@@ -6,6 +6,8 @@
     * [Safe for concurrency](#safe-for-concurrency)
     * [Mutual exclusion properties](#mutual-exclusion-properties)
     * [Capture and drop (and local?)](#capture-and-drop-and-local)
+    * [Deadlocks](#deadlocks)
+    * [Confinement](#confinement)
 <!-- TOC -->
 
 Let's re-imagine the [proposal for restricting capture of var](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0463-var-capture-in-escaping-lambdas.md) as a _borrowing_ mechanism (in the Rust) sense. In particular:
@@ -169,8 +171,6 @@ interface Mutex {
 
 **Mutual exclusion.** The additional annotation tells the compiler that the property may only be true in a single thread at a time, and that it stays true unless explicitly unlocked. Those are important bits for the temporal logic to work with.
 
-In addition, it can serve as a simple check for _deadlocks_. If at some point in the program two or more `@MutualExclusion` properties are known to be true, the compiler should report the potential for deadlock (except for taking the same lock when it's reentrant).
-
 **Multiple locks.** One fair question is why we need to track a property instead of guarding by the mutex itself (this is what Error Prone does, for example). The first reason is that some concurrency primitives come with different kinds of locks (like read vs. write), and we want this proposal to account for that possibility. 
 
 The second reason is that in the JVM _every_ object already comes with a monitor, and we need to distinguish between which of the locks have been taken.
@@ -244,3 +244,35 @@ The key difference between `local` and `dropped` is that the latter allows us to
 
 - `withLock` for a mutex vs. `lock`/`unlock`,
 - `use` for a resource vs. constructor/`close`.
+
+## Deadlocks
+
+Knowing which properties are mutually exclusive can serve as a simple check for _deadlocks_. If at some point in the program two or more `@MutualExclusion` properties are known to be true, the compiler should report the potential for deadlock (except for taking the same lock when it's reentrant).
+
+[Previous](https://web.eecs.umich.edu/~bchandra/publications/phd.pdf) [research](https://cormacflanagan.com/papers/pldi00.pdf) has identified that such check may be too simplistic, introducing notions like _lock levels_ to understand how locks should be taken. Such a tree could be represented as locks guarded by locks.
+
+```kotlin
+class ReadWriteLock {
+  val readLock: Mutex
+  val writeLock: Mutex
+    contract { guardedBy(readLock) }
+}
+```
+
+## Confinement
+
+A missing piece in this puzzle is how to deal with _confinement_, another of the common approaches to safe concurrency in Kotlin. In short, confinement means ensuring that only one single task may progress at a time, usually by means of a specialized dispatcher.
+
+- In Android world, using `viewModelScope` usually ends in `Dispatchers.Main`, which guarantees confinement.
+- In a more generic setting, `.limitedParallelism(1)` produces the same result.
+
+One potential approach is to make `confined` a tracked property of `Dispatcher`, and use it to guard concurrent state.
+
+```kotlin
+class AppScope : ViewModel() {
+  val state: ... 
+    contract { guardedBy(Dispatchers.Main.confined) }
+}
+```
+
+We then need to add enough types and contracts so that `viewModelScope.launch` sets this tracked property (in a similar way to `withLock` setting `locked`). This is made a bit more complex from the fact that dispatchers are very hidden inside the `CoroutineScope`.
