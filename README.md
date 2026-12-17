@@ -13,14 +13,14 @@
 
 This version builds on two ideas.
 
-1. Cancellation-aware coroutines
-    - [Idea](v002/cancellation-aware.md)
-2. Guarded borrowing
-    - [Idea](v002/guarded-borrowing.md)
-    - [AI-based critique](v002/ai-review/001.md) (using Fable 5.2)
-    - Similar approaches
-        - [SafeJava](https://web.eecs.umich.edu/~bchandra/publications/phd.pdf)
-        - [Race Free Java](https://cormacflanagan.com/papers/pldi00.pdf)
+1. [Cancellation-aware coroutines](v002/cancellation-aware.md)
+2. [Guarded borrowing](v002/guarded-borrowing.md)
+    - References: [SafeJava](https://web.eecs.umich.edu/~bchandra/publications/phd.pdf), [Race Free Java](https://cormacflanagan.com/papers/pldi00.pdf)
+
+### AI-based critiques
+
+1. [Guarded borrowing](v002/ai-review/001.md) (using Fable 5.2)
+2. [Entire idea](v002/ai-review/002.md) (using Fable 5.2)
 
 ## Previous versions
 
